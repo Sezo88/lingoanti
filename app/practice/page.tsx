@@ -93,9 +93,8 @@ export default function PracticePage() {
         if (!user) return
 
         const wordLengthParam = isMixedMode ? 0 : length
-        const { data, error } = await supabase.rpc('get_personal_best', {
+        const { data, error } = await supabase.rpc('get_practice_best', {
             p_user_id: user.id,
-            p_game_mode: gameMode,
             p_word_length: wordLengthParam
         })
 
@@ -109,16 +108,14 @@ export default function PracticePage() {
 
         const wordLengthParam = isMixedMode ? 0 : wordLength
 
-        await supabase.from('practice_scores').insert({
-            user_id: user.id,
-            game_mode: gameMode,
-            word_length: wordLengthParam,
-            score: totalScore,
-            words_completed: wordsCompleted
+        const { data: isNewRecord } = await supabase.rpc('update_practice_best', {
+            p_user_id: user.id,
+            p_word_length: wordLengthParam,
+            p_score: totalScore
         })
 
         // Check if new personal best
-        if (totalScore > personalBest) {
+        if (isNewRecord) {
             setPersonalBest(totalScore)
             setError('🎉 YENİ REKOR!')
             setTimeout(() => setError(''), 3000)

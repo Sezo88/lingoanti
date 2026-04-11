@@ -1,0 +1,1 @@
+$env:PGPASSWORD='[Sezo.88.Sallama.19'; pg_dump -h aws-1-eu-central-1.pooler.supabase.com -p 5432 -U postgres.mqrtatzaohsquajkwzgy -F c -b -v -f "C:\Projects\lingoanti\supabase_yedek_20260225.bak" postgres

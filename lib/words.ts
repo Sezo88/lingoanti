@@ -8,6 +8,7 @@ export async function getRandomWord(length: number): Promise<string | null> {
         .from('game_words') // Soru havuzundan seç
         .select('word')
         .eq('length', length)
+        .eq('filter_status', 'approved')
         .limit(100) // 100 kelime çek, sonra random seç
 
     if (error || !data || data.length === 0) {

@@ -18,50 +18,18 @@ RETURNS TABLE (
 ) AS $$
 BEGIN
   RETURN QUERY
-  WITH alltime_stats AS (
-    SELECT 
-      CASE 
-        WHEN g.winner_id = g.player1_id THEN g.player1_id
-        WHEN g.winner_id = g.player2_id THEN g.player2_id
-      END as winner,
-      CASE 
-        WHEN g.winner_id = g.player1_id THEN g.player2_id
-        WHEN g.winner_id = g.player2_id THEN g.player1_id
-      END as loser,
-      g.finished_at
-    FROM games g
-    WHERE g.status = 'finished' 
-      AND g.winner_id IS NOT NULL
-      AND g.finished_at IS NOT NULL
-  ),
-  user_alltime_stats AS (
-    SELECT 
-      u.id,
-      u.username,
-      u.display_name,
-      u.avatar_url,
-      COALESCE(SUM(CASE WHEN ats.winner = u.id THEN 20 ELSE 0 END), 0) - 
-      COALESCE(SUM(CASE WHEN ats.loser = u.id THEN 10 ELSE 0 END), 0) as score,
-      COUNT(CASE WHEN ats.winner = u.id THEN 1 END)::INTEGER as wins,
-      (COUNT(CASE WHEN ats.winner = u.id THEN 1 END) + 
-       COUNT(CASE WHEN ats.loser = u.id THEN 1 END))::INTEGER as games
-    FROM users u
-    LEFT JOIN alltime_stats ats ON (ats.winner = u.id OR ats.loser = u.id)
-    GROUP BY u.id, u.username, u.display_name, u.avatar_url
-    HAVING COUNT(CASE WHEN ats.winner = u.id THEN 1 END) + 
-           COUNT(CASE WHEN ats.loser = u.id THEN 1 END) > 0
-  )
   SELECT 
-    ROW_NUMBER() OVER (ORDER BY uas.score DESC, uas.wins DESC) as rank,
-    uas.id as user_id,
-    uas.username,
-    uas.display_name,
-    uas.avatar_url,
-    uas.score::INTEGER as total_score,
-    uas.wins as total_wins,
-    uas.games as total_games
-  FROM user_alltime_stats uas
-  ORDER BY uas.score DESC, uas.wins DESC
+    ROW_NUMBER() OVER (ORDER BY u.total_score DESC, u.total_wins DESC) as rank,
+    u.id as user_id,
+    u.username,
+    u.display_name,
+    u.avatar_url,
+    u.total_score,
+    u.total_wins,
+    u.total_games
+  FROM users u
+  WHERE u.total_games > 0
+  ORDER BY u.total_score DESC, u.total_wins DESC
   LIMIT limit_count;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
